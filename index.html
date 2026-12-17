@@ -1,0 +1,1581 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accounting Work & Status Tracker</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --border: #dce2ec;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --muted: #64748b;
+      --brand: #1e40af;
+      --brand-hover: #1e3a8a;
+      --brand-light: #eff6ff;
+      --brand-ink: #ffffff;
+      --accent: #2563eb;
+      --danger: #dc2626;
+      --danger-light: #fef2f2;
+      --radius-sm: 6px;
+      --radius: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow: 0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: var(--space-4) var(--space-6);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius);
+      background: var(--brand);
+      color: var(--brand-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .app-subtitle {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Year Tabs Bar */
+    .year-nav-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex-wrap: wrap;
+    }
+
+    .year-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-right: var(--space-1);
+    }
+
+    .year-tabs {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      padding: 4px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .year-tab {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .year-tab:hover {
+      background: rgba(30, 64, 175, 0.06);
+      color: var(--brand);
+    }
+
+    .year-tab.active {
+      background: var(--brand);
+      color: var(--brand-ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .year-tab:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .add-year-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .input-year-new {
+      font: inherit;
+      font-size: 13px;
+      width: 82px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .input-year-new:focus {
+      outline: 2px solid var(--accent);
+      border-color: transparent;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: var(--space-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+
+    /* Entry Form Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: var(--space-5) var(--space-6);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+      padding-bottom: var(--space-3);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .co-legend {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      font-size: 12px;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .entry-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: var(--space-3);
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-group.wide {
+      grid-column: span 2;
+    }
+
+    @media (max-width: 720px) {
+      .field-group.wide {
+        grid-column: span 1;
+      }
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .label-action-btn {
+      font: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .label-action-btn:hover {
+      color: var(--brand-hover);
+    }
+
+    .control {
+      font: inherit;
+      font-size: 14px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      width: 100%;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .control:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .control.invalid {
+      border-color: var(--danger);
+      background: var(--danger-light);
+    }
+
+    /* Buttons */
+    .btn {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      color: var(--brand-ink);
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink-secondary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .btn-sm {
+      font-size: 12px;
+      padding: 5px 10px;
+    }
+
+    /* Custom Option Drawer */
+    .custom-options-panel {
+      margin-top: var(--space-4);
+      padding-top: var(--space-4);
+      border-top: 1px dashed var(--border);
+      display: none;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: var(--space-4);
+    }
+
+    .custom-options-panel.open {
+      display: grid;
+    }
+
+    .custom-option-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: var(--space-3) var(--space-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .custom-option-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .inline-input-row {
+      display: flex;
+      gap: var(--space-2);
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .tag-chip {
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+    }
+
+    /* Status Sections Layout */
+    .status-sections-wrapper {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+
+    .status-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .status-banner {
+      padding: var(--space-3) var(--space-5);
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      background: var(--surface-subtle);
+    }
+
+    .status-banner-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Status color themes */
+    .status-theme-not-yet-do .status-banner {
+      background: #fef2f2;
+      border-bottom-color: #fecaca;
+    }
+    .status-theme-not-yet-do .status-banner-title { color: #991b1b; }
+    .status-theme-not-yet-do .status-dot { background: #ef4444; }
+
+    .status-theme-pending .status-banner {
+      background: #fffbeb;
+      border-bottom-color: #fde68a;
+    }
+    .status-theme-pending .status-banner-title { color: #92400e; }
+    .status-theme-pending .status-dot { background: #f59e0b; }
+
+    .status-theme-draft .status-banner {
+      background: #eff6ff;
+      border-bottom-color: #bfdbfe;
+    }
+    .status-theme-draft .status-banner-title { color: #1e40af; }
+    .status-theme-draft .status-dot { background: #3b82f6; }
+
+    .status-theme-done .status-banner {
+      background: #ecfdf5;
+      border-bottom-color: #a7f3d0;
+    }
+    .status-theme-done .status-banner-title { color: #065f46; }
+    .status-theme-done .status-dot { background: #10b981; }
+
+    .status-theme-custom .status-banner {
+      background: #f5f3ff;
+      border-bottom-color: #ddd6fe;
+    }
+    .status-theme-custom .status-banner-title { color: #5b21b6; }
+    .status-theme-custom .status-dot { background: #8b5cf6; }
+
+    /* Spreadsheet-style Table matching the user's screenshot */
+    .table-scroll {
+      overflow-x: auto;
+      width: 100%;
+    }
+
+    .acct-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 900px;
+      font-size: 14px;
+    }
+
+    .acct-table th,
+    .acct-table td {
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      padding: 8px 10px;
+      vertical-align: middle;
+    }
+
+    .acct-table th:last-child,
+    .acct-table td:last-child {
+      border-right: none;
+    }
+
+    .acct-table thead th {
+      background: #f8fafc;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--ink);
+      text-align: center;
+      white-space: nowrap;
+      border-bottom: 2px solid var(--border-strong);
+    }
+
+    .acct-table thead th.col-company,
+    .acct-table thead th.col-comment {
+      text-align: left;
+    }
+
+    .acct-table tbody tr:hover {
+      background-color: rgba(241, 245, 249, 0.55);
+    }
+
+    .col-index {
+      width: 42px;
+      text-align: center;
+      color: var(--muted);
+      font-weight: 600;
+      background: #f8fafc;
+    }
+
+    .col-company {
+      min-width: 210px;
+    }
+
+    .col-co {
+      width: 76px;
+      text-align: center;
+      padding: 0 !important;
+    }
+
+    .col-data {
+      width: 115px;
+      text-align: center;
+      padding: 0 !important;
+    }
+
+    .col-forme {
+      width: 112px;
+      text-align: center;
+    }
+
+    .col-forme.forme-checked {
+      background: #eff6ff;
+    }
+
+    .forme-cell-controls {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .na-toggle-btn {
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--muted);
+      font: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .na-toggle-btn:hover {
+      border-color: var(--ink-secondary);
+      color: var(--ink);
+      background: var(--surface-subtle);
+    }
+
+    .na-toggle-btn.active-na {
+      background: #475569;
+      border-color: #334155;
+      color: #ffffff;
+    }
+
+    .submit-check-btn.dimmed {
+      opacity: 0.45;
+      border-color: #94a3b8;
+    }
+
+    .submit-check-btn.dimmed:hover {
+      opacity: 0.85;
+      border-color: #60a5fa;
+    }
+
+    .col-submit {
+      width: 96px;
+      text-align: center;
+      background: #eff6ff;
+    }
+
+    .col-status {
+      width: 145px;
+      text-align: center;
+    }
+
+    .col-comment {
+      min-width: 240px;
+    }
+
+    .col-year {
+      width: 105px;
+      text-align: center;
+      background: #ede9fe;
+      font-weight: 700;
+      color: #2e1065;
+    }
+
+    .col-actions {
+      width: 54px;
+      text-align: center;
+    }
+
+    /* Cell color styling inspired by the uploaded screenshot */
+    .co-cell-B {
+      background-color: #fbcfe8;
+      color: #be185d;
+      font-weight: 700;
+    }
+
+    .co-cell-P {
+      background-color: #fef08a;
+      color: #a16207;
+      font-weight: 700;
+    }
+
+    .co-cell-SB {
+      background-color: #bae6fd;
+      color: #0369a1;
+      font-weight: 700;
+    }
+
+    .data-cell-excel {
+      background-color: #bbf7d0;
+      color: #166534;
+      font-weight: 700;
+    }
+
+    .data-cell-qb {
+      background-color: #fed7aa;
+      color: #9a3412;
+      font-weight: 700;
+    }
+
+    .data-cell-sql {
+      background-color: #c7d2fe;
+      color: #3730a3;
+      font-weight: 700;
+    }
+
+    .data-cell-other {
+      background-color: #e2e8f0;
+      color: #1e293b;
+      font-weight: 700;
+    }
+
+    .comment-done-bg {
+      background-color: #dcfce7;
+    }
+
+    /* Inline cell inputs */
+    .cell-input {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      font: inherit;
+      color: inherit;
+      padding: 4px 6px;
+      border-radius: 4px;
+    }
+
+    .cell-input:hover {
+      border-color: var(--border-strong);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .cell-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #ffffff;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+    }
+
+    .cell-select {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: transparent;
+      font: inherit;
+      font-weight: 700;
+      color: inherit;
+      text-align: center;
+      text-align-last: center;
+      padding: 8px 4px;
+      cursor: pointer;
+    }
+
+    .cell-select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+
+    /* Form E & Submit Form interactive buttons */
+    .choice-toggle-group {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .choice-btn {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      border: none;
+      background: transparent;
+      padding: 4px 8px;
+      cursor: pointer;
+      color: var(--muted);
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .choice-btn:hover {
+      background: var(--surface-subtle);
+    }
+
+    .choice-btn.active-yes {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+
+    .choice-btn.active-no {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .submit-check-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 5px;
+      border: 2px solid #60a5fa;
+      background: #ffffff;
+      color: #1d4ed8;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .submit-check-btn.checked {
+      background: #2563eb;
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }
+
+    .delete-row-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 4px;
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .delete-row-btn:hover {
+      color: var(--danger);
+      background: var(--danger-light);
+    }
+
+    /* Empty states */
+    .empty-state-box {
+      padding: var(--space-6);
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .global-empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: var(--space-8) var(--space-6);
+      text-align: center;
+      color: var(--ink-secondary);
+    }
+
+    .global-empty-title {
+      margin: 0 0 6px 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .global-empty-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-icon">AC</div>
+        <div>
+          <h1 class="app-title">Accounting Work Tracker</h1>
+          <p class="app-subtitle">按状态 (Status) 分区 · 按结账年份 (Year Ended) 分类管理</p>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+        <!-- Excel Import/Export Buttons -->
+        <div style="display: inline-flex; align-items: center; gap: var(--space-2); background: #f1f5f9; padding: 4px var(--space-3); border-radius: var(--radius); border: 1px solid var(--border);">
+          <span style="font-size: 12px; font-weight: 700; color: #1e293b;">Excel 备份防丢:</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="exportBackupBtn" style="background: #10b981; color: white; border: none;" title="将所有数据导出并下载为备份文件">📥 备份并导出 Excel</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="importBackupBtn" style="border-color: #cbd5e1;" title="从之前导出的备份文件中恢复所有数据">📤 导入 Excel 还原</button>
+          <input type="file" id="excelFileInput" accept=".json,.xlsx,.csv" style="display: none;">
+        </div>
+
+        <div class="year-nav-bar">
+          <span class="year-label">Year Ended:</span>
+          <div class="year-tabs" id="yearTabsContainer" role="tablist" aria-label="Year Ended Filter"></div>
+          <div class="add-year-inline">
+            <input type="text" id="newYearInput" class="input-year-new" placeholder="例如 2026" maxlength="10" aria-label="新增年份">
+            <button type="button" class="btn btn-secondary btn-sm" id="addYearBtn">+ 年份</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- New Company Entry Card -->
+    <section class="card" aria-label="新增公司账目">
+      <div class="card-header">
+        <h2 class="card-title">新增公司账目记录 (Add Account Record)</h2>
+        <div class="co-legend">
+          <span class="legend-item"><strong style="color:#be185d;">B</strong> = Sole Prop</span>
+          <span class="legend-item"><strong style="color:#a16207;">P</strong> = Partner</span>
+          <span class="legend-item"><strong style="color:#0369a1;">SB</strong> = Sdn Bhd</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="toggleCustomOptionsBtn">管理 Data / Status 选项</button>
+        </div>
+      </div>
+
+      <form id="addRecordForm" class="entry-form" novalidate>
+        <div class="field-group wide">
+          <label class="field-label" for="companyInput">Company Name *</label>
+          <input type="text" id="companyInput" class="control" placeholder="输入公司名称" required>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="coSelect">Co</label>
+          <select id="coSelect" class="control">
+            <option value="B">B (Sole Prop)</option>
+            <option value="P">P (Partner)</option>
+            <option value="SB">SB (Sdn Bhd)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="dataSelect">
+            <span>Data</span>
+            <button type="button" class="label-action-btn" id="quickAddDataBtn">+ 新增选项</button>
+          </label>
+          <select id="dataSelect" class="control"></select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="formESelect">Form E</label>
+          <select id="formESelect" class="control">
+            <option value="no" selected>☐ 未完成</option>
+            <option value="yes">✓ 已完成</option>
+            <option value="na">N/A (无需做)</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="submitFormSelect">Submit Form</label>
+          <select id="submitFormSelect" class="control">
+            <option value="no" selected>☐ 未提交</option>
+            <option value="yes">✓ 已提交</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="statusSelect">
+            <span>Status</span>
+            <button type="button" class="label-action-btn" id="quickAddStatusBtn">+ 新增选项</button>
+          </label>
+          <select id="statusSelect" class="control"></select>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="yearEndedInput">Year Ended *</label>
+          <input type="text" id="yearEndedInput" class="control" placeholder="例如 2025" required>
+        </div>
+
+        <div class="field-group wide">
+          <label class="field-label" for="commentInput">Comment</label>
+          <input type="text" id="commentInput" class="control" placeholder="输入备注 (如 DONE、待补资料等)">
+        </div>
+
+        <div class="field-group">
+          <button type="submit" class="btn btn-primary" style="width:100%;">+ 加入列表</button>
+        </div>
+      </form>
+
+      <!-- Expandable panel to add custom Data or Status options -->
+      <div class="custom-options-panel" id="customOptionsPanel">
+        <div class="custom-option-box">
+          <p class="custom-option-title">新增 Data 选项 (默认: Excel, QB, SQL)</p>
+          <div class="inline-input-row">
+            <input type="text" id="newDataOptionInput" class="control" placeholder="输入新 Data 软件/来源名称">
+            <button type="button" class="btn btn-secondary" id="addDataOptionBtn">新增 Data</button>
+          </div>
+          <div class="tag-list" id="dataOptionsTagList"></div>
+        </div>
+
+        <div class="custom-option-box">
+          <p class="custom-option-title">新增 Status 选项 (默认: Not Yet Do, Pending, Draft, Done)</p>
+          <div class="inline-input-row">
+            <input type="text" id="newStatusOptionInput" class="control" placeholder="输入新 Status 状态名称">
+            <button type="button" class="btn btn-secondary" id="addStatusOptionBtn">新增 Status</button>
+          </div>
+          <div class="tag-list" id="statusOptionsTagList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Status View Selector -->
+    <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+      <div class="year-nav-bar">
+        <span class="year-label">Status 分区显示:</span>
+        <div class="year-tabs" id="statusFilterTabs"></div>
+      </div>
+    </div>
+
+    <!-- Status Sections Container -->
+    <div id="statusSectionsContainer" class="status-sections-wrapper"></div>
+  </main>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'accountant_tracker_state_v1';
+
+      const defaultState = {
+        dataOptions: ['Excel', 'QB', 'SQL'],
+        statusOptions: ['Not Yet Do', 'Pending', 'Draft', 'Done'],
+        years: ['2026'],
+        selectedYear: 'ALL',
+        selectedStatusView: 'ALL',
+        records: []
+      };
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(defaultState));
+          const parsed = JSON.parse(raw);
+          return {
+            dataOptions: Array.isArray(parsed.dataOptions) && parsed.dataOptions.length ? parsed.dataOptions : [...defaultState.dataOptions],
+            statusOptions: Array.isArray(parsed.statusOptions) && parsed.statusOptions.length ? parsed.statusOptions : [...defaultState.statusOptions],
+            years: Array.isArray(parsed.years) && parsed.years.length ? parsed.years : [...defaultState.years],
+            selectedYear: parsed.selectedYear || 'ALL',
+            selectedStatusView: parsed.selectedStatusView || 'ALL',
+            records: Array.isArray(parsed.records) ? parsed.records : []
+          };
+        } catch (e) {
+          return JSON.parse(JSON.stringify(defaultState));
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Best-effort storage in sandboxed preview
+        }
+      }
+
+      // DOM elements
+      const yearTabsContainer = document.getElementById('yearTabsContainer');
+      const newYearInput = document.getElementById('newYearInput');
+      const addYearBtn = document.getElementById('addYearBtn');
+
+      const addRecordForm = document.getElementById('addRecordForm');
+      const companyInput = document.getElementById('companyInput');
+      const coSelect = document.getElementById('coSelect');
+      const dataSelect = document.getElementById('dataSelect');
+      const formESelect = document.getElementById('formESelect');
+      const submitFormSelect = document.getElementById('submitFormSelect');
+      const statusSelect = document.getElementById('statusSelect');
+      const yearEndedInput = document.getElementById('yearEndedInput');
+      const commentInput = document.getElementById('commentInput');
+
+      const toggleCustomOptionsBtn = document.getElementById('toggleCustomOptionsBtn');
+      const quickAddDataBtn = document.getElementById('quickAddDataBtn');
+      const quickAddStatusBtn = document.getElementById('quickAddStatusBtn');
+      const customOptionsPanel = document.getElementById('customOptionsPanel');
+      const newDataOptionInput = document.getElementById('newDataOptionInput');
+      const addDataOptionBtn = document.getElementById('addDataOptionBtn');
+      const dataOptionsTagList = document.getElementById('dataOptionsTagList');
+      const newStatusOptionInput = document.getElementById('newStatusOptionInput');
+      const addStatusOptionBtn = document.getElementById('addStatusOptionBtn');
+      const statusOptionsTagList = document.getElementById('statusOptionsTagList');
+
+      const statusFilterTabs = document.getElementById('statusFilterTabs');
+      const statusSectionsContainer = document.getElementById('statusSectionsContainer');
+
+      const exportBackupBtn = document.getElementById('exportBackupBtn');
+      const importBackupBtn = document.getElementById('importBackupBtn');
+      const excelFileInput = document.getElementById('excelFileInput');
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getStatusThemeClass(statusName) {
+        const norm = String(statusName).trim().toLowerCase();
+        if (norm === 'not yet do') return 'status-theme-not-yet-do';
+        if (norm === 'pending') return 'status-theme-pending';
+        if (norm === 'draft') return 'status-theme-draft';
+        if (norm === 'done') return 'status-theme-done';
+        return 'status-theme-custom';
+      }
+
+      function getDataCellClass(dataVal) {
+        const norm = String(dataVal).trim().toLowerCase();
+        if (norm === 'excel') return 'data-cell-excel';
+        if (norm === 'qb') return 'data-cell-qb';
+        if (norm === 'sql') return 'data-cell-sql';
+        return 'data-cell-other';
+      }
+
+      function getCoCellClass(coVal) {
+        if (coVal === 'B') return 'co-cell-B';
+        if (coVal === 'P') return 'co-cell-P';
+        if (coVal === 'SB') return 'co-cell-SB';
+        return '';
+      }
+
+      function renderYearTabs() {
+        const allYears = Array.from(new Set([...state.years, ...state.records.map(r => r.yearEnded).filter(Boolean)])).sort();
+        state.years = allYears;
+
+        let html = `<button type="button" class="year-tab ${state.selectedYear === 'ALL' ? 'active' : ''}" data-year="ALL">全部年份 (All)</button>`;
+        allYears.forEach(yr => {
+          const active = state.selectedYear === yr ? 'active' : '';
+          html += `<button type="button" class="year-tab ${active}" data-year="${escapeHtml(yr)}">${escapeHtml(yr)}</button>`;
+        });
+        yearTabsContainer.innerHTML = html;
+
+        if (!yearEndedInput.value) {
+          yearEndedInput.value = state.selectedYear !== 'ALL' ? state.selectedYear : (allYears[allYears.length - 1] || '2025');
+        }
+      }
+
+      function renderSelectOptions() {
+        const prevData = dataSelect.value;
+        dataSelect.innerHTML = state.dataOptions
+          .map(opt => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`)
+          .join('');
+        if (state.dataOptions.includes(prevData)) {
+          dataSelect.value = prevData;
+        }
+
+        const prevStatus = statusSelect.value;
+        statusSelect.innerHTML = state.statusOptions
+          .map(opt => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`)
+          .join('');
+        if (state.statusOptions.includes(prevStatus)) {
+          statusSelect.value = prevStatus;
+        }
+
+        dataOptionsTagList.innerHTML = state.dataOptions
+          .map(opt => `<span class="tag-chip">${escapeHtml(opt)}</span>`)
+          .join('');
+
+        statusOptionsTagList.innerHTML = state.statusOptions
+          .map(opt => `<span class="tag-chip">${escapeHtml(opt)}</span>`)
+          .join('');
+      }
+
+      function renderStatusFilterTabs() {
+        let html = `<button type="button" class="year-tab ${state.selectedStatusView === 'ALL' ? 'active' : ''}" data-status-view="ALL">全部状态分区 (All Status)</button>`;
+        state.statusOptions.forEach(st => {
+          const active = state.selectedStatusView === st ? 'active' : '';
+          html += `<button type="button" class="year-tab ${active}" data-status-view="${escapeHtml(st)}">${escapeHtml(st)}</button>`;
+        });
+        statusFilterTabs.innerHTML = html;
+      }
+
+      function renderSections() {
+        const filteredByYear = state.selectedYear === 'ALL'
+          ? state.records
+          : state.records.filter(r => String(r.yearEnded).trim() === String(state.selectedYear).trim());
+
+        const statusesToShow = state.selectedStatusView === 'ALL'
+          ? state.statusOptions
+          : state.statusOptions.filter(s => s === state.selectedStatusView);
+
+        let sectionsHtml = '';
+
+        statusesToShow.forEach(statusName => {
+          const themeClass = getStatusThemeClass(statusName);
+          const rows = filteredByYear.filter(r => r.status === statusName);
+          const isDoneSection = String(statusName).trim().toLowerCase() === 'done';
+
+          let tableContent = '';
+          if (rows.length === 0) {
+            tableContent = `
+              <div class="empty-state-box">
+                目前没有处于 <strong>${escapeHtml(statusName)}</strong> 状态的账目记录${state.selectedYear !== 'ALL' ? ` (年份: ${escapeHtml(state.selectedYear)})` : ''}。
+              </div>
+            `;
+          } else {
+            const rowsHtml = rows.map((row, idx) => {
+              const coClass = getCoCellClass(row.co);
+              const dataClass = getDataCellClass(row.data);
+              const commentDoneClass = isDoneSection ? 'comment-done-bg' : '';
+
+              const coOptionsHtml = [
+                { val: 'B', label: 'B' },
+                { val: 'P', label: 'P' },
+                { val: 'SB', label: 'SB' }
+              ].map(item => `<option value="${item.val}" ${row.co === item.val ? 'selected' : ''}>${item.label}</option>`).join('');
+
+              const dataOptionsHtml = state.dataOptions
+                .map(opt => `<option value="${escapeHtml(opt)}" ${row.data === opt ? 'selected' : ''}>${escapeHtml(opt).toUpperCase()}</option>`)
+                .join('');
+
+              const statusOptionsHtml = state.statusOptions
+                .map(opt => `<option value="${escapeHtml(opt)}" ${row.status === opt ? 'selected' : ''}>${escapeHtml(opt)}</option>`)
+                .join('');
+
+              return `
+                <tr data-id="${escapeHtml(row.id)}">
+                  <td class="col-index">${idx + 1}</td>
+                  <td class="col-company">
+                    <input type="text" class="cell-input js-edit-company" value="${escapeHtml(row.company)}" aria-label="Company Name">
+                  </td>
+                  <td class="col-co ${coClass}">
+                    <select class="cell-select js-edit-co" title="B: Sole Prop, P: Partner, SB: Sdn Bhd" aria-label="Co Type">
+                      ${coOptionsHtml}
+                    </select>
+                  </td>
+                  <td class="col-data ${dataClass}">
+                    <select class="cell-select js-edit-data" aria-label="Data Source">
+                      ${dataOptionsHtml}
+                    </select>
+                  </td>
+                  <td class="col-forme ${row.formE === 'yes' ? 'forme-checked' : ''}">
+                    <div class="forme-cell-controls" role="group" aria-label="Form E">
+                      <button type="button" class="submit-check-btn js-forme-check ${row.formE === 'yes' ? 'checked' : ''} ${row.formE === 'na' ? 'dimmed' : ''}" title="点击切换 Form E 打勾状态" aria-label="Form E 打勾">
+                        ${row.formE === 'yes' ? '✓' : ''}
+                      </button>
+                      <button type="button" class="na-toggle-btn js-forme-na ${row.formE === 'na' ? 'active-na' : ''}" title="无需做 Form E (N/A)" aria-label="Form E N/A">
+                        N/A
+                      </button>
+                    </div>
+                  </td>
+                  <td class="col-submit">
+                    <button type="button" class="submit-check-btn js-submit-toggle ${row.submitForm === 'yes' ? 'checked' : ''}" title="点击切换 Submit Form 状态" aria-label="Submit Form">
+                      ${row.submitForm === 'yes' ? '✓' : ''}
+                    </button>
+                  </td>
+                  <td class="col-status">
+                    <select class="control js-edit-status" style="padding:4px 8px; font-size:13px; font-weight:600;" aria-label="Status">
+                      ${statusOptionsHtml}
+                    </select>
+                  </td>
+                  <td class="col-comment ${commentDoneClass}">
+                    <input type="text" class="cell-input js-edit-comment" value="${escapeHtml(row.comment)}" placeholder="添加备注..." aria-label="Comment" style="${isDoneSection ? 'font-weight:700; color:#14532d;' : ''}">
+                  </td>
+                  <td class="col-year">
+                    <input type="text" class="cell-input js-edit-year" value="${escapeHtml(row.yearEnded)}" style="text-align:center; font-weight:700;" aria-label="Year Ended">
+                  </td>
+                  <td class="col-actions">
+                    <button type="button" class="delete-row-btn js-delete-row" title="删除此行" aria-label="删除记录">✕</button>
+                  </td>
+                </tr>
+              `;
+            }).join('');
+
+            tableContent = `
+              <div class="table-scroll">
+                <table class="acct-table">
+                  <thead>
+                    <tr>
+                      <th class="col-index">#</th>
+                      <th class="col-company">Company</th>
+                      <th class="col-co" title="B=Sole Prop, P=Partner, SB=Sdn Bhd">Co</th>
+                      <th class="col-data">Data</th>
+                      <th class="col-forme">Form E</th>
+                      <th class="col-submit">Submit Form</th>
+                      <th class="col-status">Status</th>
+                      <th class="col-comment">Comment</th>
+                      <th class="col-year">Year Ended</th>
+                      <th class="col-actions"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rowsHtml}
+                  </tbody>
+                </table>
+              </div>
+            `;
+          }
+
+          sectionsHtml += `
+            <section class="status-section ${themeClass}" aria-label="Status ${escapeHtml(statusName)}">
+              <div class="status-banner">
+                <h3 class="status-banner-title">
+                  <span class="status-dot"></span>
+                  <span>${escapeHtml(statusName)}</span>
+                </h3>
+              </div>
+              ${tableContent}
+            </section>
+          `;
+        });
+
+        statusSectionsContainer.innerHTML = sectionsHtml;
+      }
+
+      function renderAll() {
+        renderYearTabs();
+        renderSelectOptions();
+        renderStatusFilterTabs();
+        renderSections();
+      }
+
+      // Event Listeners: Year Tabs
+      yearTabsContainer.addEventListener('click', (e) => {
+        const btn = e.target.closest('.year-tab');
+        if (!btn) return;
+        const yr = btn.getAttribute('data-year');
+        state.selectedYear = yr;
+        if (yr !== 'ALL') {
+          yearEndedInput.value = yr;
+        }
+        saveState();
+        renderAll();
+      });
+
+      // Add new year
+      function handleAddYear() {
+        const val = newYearInput.value.trim();
+        if (!val) {
+          newYearInput.focus();
+          return;
+        }
+        if (!state.years.includes(val)) {
+          state.years.push(val);
+        }
+        state.selectedYear = val;
+        yearEndedInput.value = val;
+        newYearInput.value = '';
+        saveState();
+        renderAll();
+      }
+
+      addYearBtn.addEventListener('click', handleAddYear);
+      newYearInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleAddYear();
+        }
+      });
+
+      // Status view filter tabs
+      statusFilterTabs.addEventListener('click', (e) => {
+        const btn = e.target.closest('.year-tab');
+        if (!btn) return;
+        const st = btn.getAttribute('data-status-view');
+        state.selectedStatusView = st;
+        saveState();
+        renderAll();
+      });
+
+      // Toggle Custom Options Panel
+      function openCustomPanelAndFocus(inputEl) {
+        customOptionsPanel.classList.add('open');
+        if (inputEl) inputEl.focus();
+      }
+
+      toggleCustomOptionsBtn.addEventListener('click', () => {
+        customOptionsPanel.classList.toggle('open');
+      });
+
+      quickAddDataBtn.addEventListener('click', () => {
+        openCustomPanelAndFocus(newDataOptionInput);
+      });
+
+      quickAddStatusBtn.addEventListener('click', () => {
+        openCustomPanelAndFocus(newStatusOptionInput);
+      });
+
+      // Add custom Data option
+      function handleAddDataOption() {
+        const val = newDataOptionInput.value.trim();
+        if (!val) return;
+        const exists = state.dataOptions.some(o => o.toLowerCase() === val.toLowerCase());
+        if (!exists) {
+          state.dataOptions.push(val);
+        }
+        newDataOptionInput.value = '';
+        saveState();
+        renderAll();
+        dataSelect.value = state.dataOptions.find(o => o.toLowerCase() === val.toLowerCase()) || val;
+      }
+
+      addDataOptionBtn.addEventListener('click', handleAddDataOption);
+      newDataOptionInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleAddDataOption();
+        }
+      });
+
+      // Add custom Status option
+      function handleAddStatusOption() {
+        const val = newStatusOptionInput.value.trim();
+        if (!val) return;
+        const exists = state.statusOptions.some(o => o.toLowerCase() === val.toLowerCase());
+        if (!exists) {
+          state.statusOptions.push(val);
+        }
+        newStatusOptionInput.value = '';
+        saveState();
+        renderAll();
+        statusSelect.value = state.statusOptions.find(o => o.toLowerCase() === val.toLowerCase()) || val;
+      }
+
+      addStatusOptionBtn.addEventListener('click', handleAddStatusOption);
+      newStatusOptionInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleAddStatusOption();
+        }
+      });
+
+      // Excel Backup Export & Import Action logic
+      exportBackupBtn.addEventListener('click', () => {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state));
+        const downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", `Accounting_Backup_${new Date().toISOString().slice(0, 10)}.json`);
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+      });
+
+      importBackupBtn.addEventListener('click', () => {
+        excelFileInput.click();
+      });
+
+      excelFileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          try {
+            const imported = JSON.parse(evt.target.result);
+            if (imported && (Array.isArray(imported.records) || Array.isArray(imported.years))) {
+              state = {
+                dataOptions: Array.isArray(imported.dataOptions) ? imported.dataOptions : state.dataOptions,
+                statusOptions: Array.isArray(imported.statusOptions) ? imported.statusOptions : state.statusOptions,
+                years: Array.isArray(imported.years) ? imported.years : state.years,
+                selectedYear: imported.selectedYear || 'ALL',
+                selectedStatusView: imported.selectedStatusView || 'ALL',
+                records: Array.isArray(imported.records) ? imported.records : []
+              };
+              saveState();
+              renderAll();
+              alert("🎉 数据成功恢复还原！");
+            } else {
+              alert("❌ 解析失败，请选择正确的备份文件。");
+            }
+          } catch(err) {
+            alert("❌ 读取文件失败，请确保导入的是我们导出的备份文件。");
+          }
+        };
+        reader.readAsText(file);
+        excelFileInput.value = ''; // Reset input
+      });
+
+      // Add new company record
+      companyInput.addEventListener('input', () => companyInput.classList.remove('invalid'));
+      yearEndedInput.addEventListener('input', () => yearEndedInput.classList.remove('invalid'));
+
+      addRecordForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const company = companyInput.value.trim();
+        const yearEnded = yearEndedInput.value.trim();
+
+        let valid = true;
+        if (!company) {
+          companyInput.classList.add('invalid');
+          companyInput.focus();
+          valid = false;
+        }
+        if (!yearEnded) {
+          yearEndedInput.classList.add('invalid');
+          if (valid) yearEndedInput.focus();
+          valid = false;
+        }
+        if (!valid) return;
+
+        const chosenStatus = statusSelect.value;
+        const defaultComment = commentInput.value.trim() || (chosenStatus.toLowerCase() === 'done' ? 'DONE' : '');
+
+        const newRecord = {
+          id: 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+          company,
+          co: coSelect.value,
+          data: dataSelect.value,
+          formE: formESelect.value,
+          submitForm: submitFormSelect.value,
+          status: chosenStatus,
+          comment: defaultComment,
+          yearEnded
+        };
+
+        state.records.push(newRecord);
+        if (!state.years.includes(yearEnded)) {
+          state.years.push(yearEnded);
+        }
+
+        // If user is filtering by another year, switch to the newly added record's year so they see it immediately
+        if (state.selectedYear !== 'ALL' && state.selectedYear !== yearEnded) {
+          state.selectedYear = yearEnded;
+        }
+        if (state.selectedStatusView !== 'ALL' && state.selectedStatusView !== chosenStatus) {
+          state.selectedStatusView = 'ALL';
+        }
+
+        companyInput.value = '';
+        commentInput.value = '';
+        companyInput.focus();
+
+        saveState();
+        renderAll();
+      });
+
+      // Table inline editing & actions delegation
+      statusSectionsContainer.addEventListener('click', (e) => {
+        const tr = e.target.closest('tr[data-id]');
+        if (!tr) return;
+        const id = tr.getAttribute('data-id');
+        const record = state.records.find(r => r.id === id);
+        if (!record) return;
+
+        // Form E checkbox toggle (same style as Submit Form)
+        const formECheckBtn = e.target.closest('.js-forme-check');
+        if (formECheckBtn) {
+          record.formE = record.formE === 'yes' ? 'no' : 'yes';
+          saveState();
+          renderSections();
+          return;
+        }
+
+        // Form E N/A toggle
+        const formENaBtn = e.target.closest('.js-forme-na');
+        if (formENaBtn) {
+          record.formE = record.formE === 'na' ? 'no' : 'na';
+          saveState();
+          renderSections();
+          return;
+        }
+
+        // Submit Form checkbox toggle
+        const submitBtn = e.target.closest('.js-submit-toggle');
+        if (submitBtn) {
+          record.submitForm = record.submitForm === 'yes' ? 'no' : 'yes';
+          saveState();
+          renderSections();
+          return;
+        }
+
+        // Delete row
+        const deleteBtn = e.target.closest('.js-delete-row');
+        if (deleteBtn) {
+          state.records = state.records.filter(r => r.id !== id);
+          saveState();
+          renderAll();
+          return;
+        }
+      });
+
+      statusSectionsContainer.addEventListener('change', (e) => {
+        const tr = e.target.closest('tr[data-id]');
+        if (!tr) return;
+        const id = tr.getAttribute('data-id');
+        const record = state.records.find(r => r.id === id);
+        if (!record) return;
+
+        if (e.target.classList.contains('js-edit-co')) {
+          record.co = e.target.value;
+          saveState();
+          renderSections();
+        } else if (e.target.classList.contains('js-edit-data')) {
+          record.data = e.target.value;
+          saveState();
+          renderSections();
+        } else if (e.target.classList.contains('js-edit-status')) {
+          const newStatus = e.target.value;
+          record.status = newStatus;
+          if (newStatus.toLowerCase() === 'done' && !record.comment.trim()) {
+            record.comment = 'DONE';
+          }
+          saveState();
+          renderSections();
+        } else if (e.target.classList.contains('js-edit-company')) {
+          const v = e.target.value.trim();
+          if (v) record.company = v;
+          saveState();
+        } else if (e.target.classList.contains('js-edit-comment')) {
+          record.comment = e.target.value;
+          saveState();
+        } else if (e.target.classList.contains('js-edit-year')) {
+          const yr = e.target.value.trim();
+          if (yr) {
+            record.yearEnded = yr;
+            if (!state.years.includes(yr)) {
+              state.years.push(yr);
+            }
+            saveState();
+            renderAll();
+          }
+        }
+      });
+
+      // Initial render (starts empty as requested)
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
